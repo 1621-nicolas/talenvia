@@ -1,0 +1,37 @@
+name: EF - Aceptación y privacidad
+on:
+  push:
+    branches: [qa/ef-aceptacion-seguridad]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    env:
+      DB_ENGINE: sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - name: Ejecutar los casos y registrar el resultado individual
+        shell: bash
+        run: |
+          set -o pipefail
+          python manage.py test empleo -v 2 2>&1 | tee ejecucion.log
+      - name: Resumen de objetivos y resultados
+        if: always()
+        run: |
+          echo 'OE4 · Aceptación de la postulación | OE5 · Privacidad del historial y CV | OE7 · Automatización' >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --format='%h %s%n%b' >> "$GITHUB_STEP_SUMMARY"
+          if test -f ejecucion.log; then
+            sed -n '/^test_/p;/^Ran /p;/^FAILED/p;/^OK$/p' ejecucion.log >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: registro-ef
+          path: ejecucion.log
