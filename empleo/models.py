@@ -170,7 +170,7 @@ class OfertaLaboral(models.Model):
     def disponibles(cls):
         return cls.objects.filter(
             estado=cls.Estado.PUBLICADA,
-            fecha_cierre__gt=timezone.localdate(),
+            fecha_cierre__gte=timezone.localdate(),
             empresa__estado=Empresa.Estado.APROBADA,
             empresa__usuario__is_active=True,
         ).select_related("empresa").prefetch_related("apoyos")

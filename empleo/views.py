@@ -95,11 +95,11 @@ def ofertas(request):
     apoyos = request.GET.getlist("apoyo")
     if texto:
         from django.db.models import Q
-        consulta = consulta.filter(Q(titulo__icontains=texto))
+        consulta = consulta.filter(Q(titulo__icontains=texto) | Q(descripcion__icontains=texto) | Q(requisitos__icontains=texto))
     if ubicacion:
-        consulta = consulta.filter(ubicacion__iexact=ubicacion)
+        consulta = consulta.filter(ubicacion__icontains=ubicacion)
     if modalidad in OfertaLaboral.Modalidad.values:
-        consulta = consulta.none()
+        consulta = consulta.filter(modalidad=modalidad)
     ids_validos = {str(pk) for pk in Apoyo.objects.filter(activo=True).values_list("pk", flat=True)}
     elegidos = set(apoyos)
     # Si se recibe un ID inexistente o desactivado, no se ignora silenciosamente.
@@ -226,7 +226,7 @@ def postular(request, pk):
         messages.error(request, " ".join(error.messages))
         return redirect("detalle_oferta", pk=pk)
     messages.success(request, "Postulación enviada. La empresa podrá contactarte por correo o teléfono.")
-    return redirect("inicio")
+    return redirect("mis_postulaciones")
 
 
 @requiere_rol(Usuario.Rol.POSTULANTE)
